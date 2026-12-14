@@ -1,45 +1,41 @@
-import java.util.*;
-
 class Solution {
-
-    int solve(int[] nums, int index, int target, int[][] dp, int sum) {
-
-        if (Math.abs(target) > sum) return 0;
-
-        if (index == nums.length) {
-            return target == 0 ? 1 : 0;
-        }
-
-        if (dp[index][target + sum] != -1) {
-            return dp[index][target + sum];
-        }
-
-        int plus = solve(nums, index + 1,
-                         target - nums[index], dp, sum);
-
-        int minus = solve(nums, index + 1,
-                          target + nums[index], dp, sum);
-
-        return dp[index][target + sum] = plus + minus;
-    }
-
     public int findTargetSumWays(int[] nums, int target) {
+         int sum = 0;
+         int n=nums.length;
 
-        int sum = 0;
-
-        for (int num : nums) {
-            sum += num;
+        for(int i = 0; i < n; i++) {
+            sum += nums[i];
         }
 
-        if (Math.abs(target) > sum) return 0;
+        if(Math.abs(target) > sum) return 0;
 
-        int[][] dp = new int[nums.length][2 * sum + 1];
+        int s = sum;
 
-        for (int[] row : dp) {
-            Arrays.fill(row, -1);
+        int[][] dp = new int[n + 1][2 * s + 1];
+
+        dp[0][s] = 1;
+
+        for(int i = 1; i <= n; i++) {
+
+            for(int j = 0; j <= 2 * s; j++) {
+
+                if(dp[i-1][j] != 0) {
+
+                    if(j + nums[i-1] <= 2 * s) {
+                        dp[i][j + nums[i-1]] =
+                            (dp[i][j + nums[i-1]] + dp[i-1][j]);
+                    }
+
+                    if(j - nums[i-1] >= 0) {
+                        dp[i][j - nums[i-1]] =
+                            (dp[i][j - nums[i-1]] + dp[i-1][j]) ;
+                    }
+                }
+            }
         }
 
-        return solve(nums, 0, target, dp, sum);
+        return dp[n][target + s];
+        
     }
 }
 
